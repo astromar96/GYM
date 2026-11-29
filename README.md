@@ -19,20 +19,13 @@ when the station is taken, and the full step-by-step instructions. Tapping the
 rest value starts a countdown timer; completed sets are ticked off and kept in
 the browser for the rest of the day.
 
-## Turning on GitHub Pages
+## Where it is published
 
-The site is already in this branch. It needs switching on once, by hand:
+Live at **https://astromar96.github.io/GYM/**
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Source**, choose **GitHub Actions**.
-
-The included workflow then publishes on every push to `main`, and the page
-appears at **https://astromar96.github.io/GYM/**. The first deployment takes a
-minute or two.
-
-Choosing **Deploy from a branch** (`main`, folder `/ (root)`) works just as
-well — the site sits at the repository root. In that case the workflow in
-`.github/workflows/pages.yml` is redundant and can be deleted.
+Pages is enabled with **Source: GitHub Actions**, so
+`.github/workflows/pages.yml` rebuilds and republishes the site on every push
+to `main`. A deployment takes a minute or two to go live.
 
 ## Layout
 
