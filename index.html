@@ -71,6 +71,12 @@ nav::-webkit-scrollbar{display:none}
 .chip{font-family:var(--ff-disp);font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
   background:var(--surface-2);border-radius:99px;padding:3px 10px 4px;color:var(--fg-dim)}
 .chip.done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+button.chip{appearance:none;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer;
+  font:inherit;font-family:var(--ff-disp);font-size:.8rem;font-weight:600;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--fg-dim);padding:3px 11px 4px;transition:color .12s,border-color .12s}
+button.chip:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+button.chip:disabled{opacity:.4;cursor:default}
+button.chip[data-armed="1"]{border-color:var(--d1);color:var(--d1);background:color-mix(in srgb,var(--d1) 13%,transparent)}
 
 .note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
   border-radius:var(--r);padding:11px 14px;margin-bottom:18px;font-size:.92rem;color:var(--fg-dim)}
@@ -342,6 +348,7 @@ DAYS.forEach(d => {
       <span class="chip num">${d.totalSets} working sets</span>
       <span class="chip num">~${d.mins} min</span>
       <span class="chip done num" data-prog="${d.slug}">0 / ${d.totalSets} done</span>
+      <button type="button" class="chip" data-reset="${d.slug}" disabled>Reset day</button>
     </div>
   </div>
   <div class="note"><b>Warm-up</b>${esc(d.warmup)}</div>
@@ -357,8 +364,34 @@ function paint() {
     d.ex.forEach(e => { n += (log[e.id] || []).filter(Boolean).length; });
     const chip = document.querySelector('[data-prog="' + d.slug + '"]');
     if (chip) chip.textContent = n + " / " + d.totalSets + " done";
+    const rb = document.querySelector('[data-reset="' + d.slug + '"]');
+    if (rb) { rb.disabled = (n === 0); if (n === 0) disarm(rb); }
   });
 }
+function disarm(b) {
+  b.dataset.armed = "";
+  b.textContent = "Reset day";
+  if (b._t) { clearTimeout(b._t); b._t = null; }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-reset]");
+  if (!b) return;
+  const day = bySlug[b.dataset.reset];
+  if (!day) return;
+  if (b.dataset.armed !== "1") {
+    document.querySelectorAll("[data-reset]").forEach(o => { if (o !== b) disarm(o); });
+    b.dataset.armed = "1";
+    b.textContent = "Tap again to clear";
+    b._t = setTimeout(() => disarm(b), 4000);
+    return;
+  }
+  disarm(b);
+  day.ex.forEach(e => {
+    delete log[e.id];
+    document.querySelectorAll('.dot[data-ex="' + e.id + '"]').forEach(x => x.setAttribute("aria-pressed", "false"));
+  });
+  save(); paint();
+});
 document.addEventListener("click", ev => {
   const dot = ev.target.closest(".dot");
   if (!dot) return;
@@ -426,6 +459,7 @@ function go(slug) {
     img.addEventListener("load", () => img.parentElement.classList.remove("off"), {once:true});
     img.src = img.dataset.src; img.removeAttribute("data-src");
   });
+  document.querySelectorAll('[data-reset][data-armed="1"]').forEach(disarm);
   if (location.hash.slice(1) !== slug) history.replaceState(null, "", "#" + slug);
   window.scrollTo({top:0, behavior:"instant"});
 }

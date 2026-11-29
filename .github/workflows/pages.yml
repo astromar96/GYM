@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
+# Pages is not the live home for this page - the published artifact is.
+# Left here, run on demand only, so it does not fail on every push. To go
+# live: set the default branch to main (the github-pages environment only
+# accepts deploys from it), then run this workflow from the Actions tab.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

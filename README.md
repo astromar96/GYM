@@ -21,11 +21,14 @@ the browser for the rest of the day.
 
 ## Where it is published
 
-Live at **https://astromar96.github.io/GYM/**
+The live page is a Claude artifact, not GitHub Pages.
 
-Pages is enabled with **Source: GitHub Actions**, so
-`.github/workflows/pages.yml` rebuilds and republishes the site on every push
-to `main`. A deployment takes a minute or two to go live.
+GitHub Pages is wired up but switched off at the trigger: the `github-pages`
+environment only accepts deployments from the repository's default branch, and
+that is still `claude/dazzling-galileo-yjc3ss` rather than `main`. To publish
+here instead, set the default branch to `main` under **Settings → General**,
+then run **Deploy to GitHub Pages** from the Actions tab. The site would appear
+at `https://astromar96.github.io/GYM/`.
 
 ## Layout
 
