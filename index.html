@@ -138,6 +138,10 @@ button.rxbox .v{color:var(--accent)}
 .fld input::-webkit-outer-spin-button,.fld input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .fld input::placeholder{color:var(--fg-faint);font-weight:500}
 .fld span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-faint)}
+.unitsw{appearance:none;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--accent);
+  font:inherit;font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border-radius:6px;padding:1px 7px 2px;cursor:pointer;margin:0 2px;vertical-align:baseline}
+.unitsw:hover{border-color:var(--accent)}
 .exportbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 
 details.steps{border-top:1px solid var(--line);margin-top:1px}
@@ -296,12 +300,31 @@ const save = () => {
   try { localStorage.setItem("prosplit.history", JSON.stringify(hist)); } catch (e) {}
   updateSum();
 };
+/* ---- weight unit: anything you load with plates or a pin counts plates, not kg ---- */
+const PLATE_LOADED = {"Plate-loaded":1, "Weight stack":1, "Cable stack":1};
+let units = {};
+try { units = JSON.parse(localStorage.getItem("prosplit.units") || "{}") || {}; } catch (e) {}
+const unitFor = e => units[e.id] || (PLATE_LOADED[e.load] ? "plates" : "kg");
+const saveUnits = () => { try { localStorage.setItem("prosplit.units", JSON.stringify(units)); } catch (e) {} };
+
 const cellOf = (id, s) => { const arr = log[id] || (log[id] = []); return arr[s] || (arr[s] = {}); };
 function lastFor(id, s, f) {
   const ds = Object.keys(hist).filter(d => d < today).sort().reverse();
   for (const d of ds) { const c = ((hist[d] || {})[id] || [])[s]; if (c && c[f] != null) return c[f]; }
   return null;
 }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".unitsw");
+  if (!b) return;
+  const id = b.dataset.unitEx;
+  const next = b.textContent.trim() === "kg" ? "plates" : "kg";
+  units[id] = next; saveUnits();
+  b.textContent = next;
+  document.querySelectorAll('.u[data-u="' + id + '"]').forEach(s => { s.textContent = next; });
+  document.querySelectorAll('input[data-ex="' + id + '"][data-f="w"]').forEach(inp => {
+    inp.setAttribute("aria-label", "Set " + (+inp.dataset.set + 1) + " weight in " + next);
+  });
+});
 function updateSum() {
   const el = document.getElementById("logsum"); if (!el) return;
   let days = 0, sets = 0;
@@ -309,7 +332,7 @@ function updateSum() {
     Object.values(hist[d] || {}).forEach(a => (a || []).forEach(c => { if (c && (c.w != null || c.r != null || c.d)) n++; }));
     if (n) { days++; sets += n; } });
   el.textContent = days ? (sets + " sets logged across " + days + (days === 1 ? " day" : " days") + ". Export at the end of the week and send the file to Claude.")
-                        : "No sets logged yet. Enter kg and reps on any training day.";
+                        : "No sets logged yet. Enter the weight and reps on any training day.";
 }
 
 /* ---- build ---- */
@@ -351,7 +374,7 @@ week.innerHTML = `
   <h3 class="sec">How to run it</h3>
   <p class="sub">The programme only works if these five things hold</p>
   <div class="rules">
-    <div class="rule"><h4>Double progression</h4><p>Stay on a weight until you hit the <em>top</em> of the rep range on every set. Then add 2.5&nbsp;kg upper body or 5&nbsp;kg lower body and drop back to the bottom of the range.</p></div>
+    <div class="rule"><h4>Double progression</h4><p>Stay on a weight until you hit the <em>top</em> of the rep range on every set. Then add 2.5&nbsp;kg upper body or 5&nbsp;kg lower body &mdash; on a stack or a plate-loaded machine, one pin or one plate &mdash; and drop back to the bottom of the range.</p></div>
     <div class="rule"><h4>Leave 1&ndash;2 in the tank</h4><p>Stop each working set one or two reps short of failure. The only exceptions are the last set of an isolation move and anything marked as a finisher.</p></div>
     <div class="rule"><h4>Tempo</h4><p>Two seconds lowering, no bounce at the bottom, drive up. Most people grow faster by slowing the negative than by adding plates.</p></div>
     <div class="rule"><h4>Write it down</h4><p>Log weight and reps for every set. If a lift has not moved in three weeks, cut 10% off and build back up.</p></div>
@@ -430,9 +453,10 @@ DAYS.forEach(d => {
   const cards = d.ex.map((e, i) => {
     const tier = e.tier === "main" ? '<span class="tag key">Main lift</span>'
                : e.tier === "finisher" ? '<span class="tag key">Finisher</span>' : "";
+    const unit = unitFor(e);
     const dots = Array.from({length: e.sets}, (_, s) => '<div class="srow">' +
       '<button type="button" class="dot" data-ex="' + e.id + '" data-set="' + s + '" aria-pressed="false" aria-label="Set ' + (s+1) + ' of ' + e.sets + ' done">' + (s+1) + '</button>' +
-      '<label class="fld"><input type="number" inputmode="decimal" step="0.5" min="0" data-ex="' + e.id + '" data-set="' + s + '" data-f="w" aria-label="Set ' + (s+1) + ' weight in kg"><span>kg</span></label>' +
+      '<label class="fld"><input type="number" inputmode="decimal" step="0.5" min="0" data-ex="' + e.id + '" data-set="' + s + '" data-f="w" aria-label="Set ' + (s+1) + ' weight in ' + unit + '"><span class="u" data-u="' + e.id + '">' + unit + '</span></label>' +
       '<label class="fld"><input type="number" inputmode="numeric" step="1" min="0" data-ex="' + e.id + '" data-set="' + s + '" data-f="r" aria-label="Set ' + (s+1) + ' reps"><span>reps</span></label>' +
       '</div>').join("");
     return `
@@ -458,7 +482,7 @@ DAYS.forEach(d => {
       </div>
       <p class="cue"><b>Cue</b>${esc(e.cue)}</p>
       <p class="swap"><b>No station free?</b> ${esc(e.sub)}</p>
-      <div class="sets log"><span class="lbl">Log &middot; grey numbers are last time &middot; tap the set number when done</span>${dots}</div>
+      <div class="sets log"><span class="lbl">Log in <button type="button" class="unitsw" data-unit-ex="${e.id}">${unit}</button> &middot; grey numbers are last time &middot; tap the set number when done</span>${dots}</div>
       <details class="steps"><summary>Step by step</summary>
         <ol>${e.steps.map(s => "<li>" + esc(s) + "</li>").join("")}</ol>
       </details>
@@ -558,17 +582,18 @@ paint(); updateSum();
 /* ---- export the whole log as JSON ---- */
 function buildExport() {
   const idx = {};
-  DAYS.forEach(d => d.ex.forEach(e => { idx[e.id] = {day:d.focus, name:e.name, target:e.sets + " x " + e.reps}; }));
+  DAYS.forEach(d => d.ex.forEach(e => { idx[e.id] = {day:d.focus, name:e.name, target:e.sets + " x " + e.reps, unit:unitFor(e)}; }));
   const sessions = Object.keys(hist).sort().map(date => {
     const exercises = Object.keys(hist[date] || {}).map(id => {
       const m = idx[id]; if (!m) return null;
       const sets = (hist[date][id] || []).map((c, i) => (c && (c.w != null || c.r != null || c.d))
-        ? {set:i+1, weight_kg:(c.w != null ? c.w : null), reps:(c.r != null ? c.r : null), done:!!c.d} : null).filter(Boolean);
-      return sets.length ? {day:m.day, exercise:m.name, target:m.target, sets} : null;
+        ? {set:i+1, weight:(c.w != null ? c.w : null), reps:(c.r != null ? c.r : null), done:!!c.d} : null).filter(Boolean);
+      return sets.length ? {day:m.day, exercise:m.name, target:m.target, weight_unit:m.unit, sets} : null;
     }).filter(Boolean);
     return exercises.length ? {date, exercises} : null;
   }).filter(Boolean);
-  return {program:"Four-Day Split", unit:"kg", exported_at:new Date().toISOString(), sessions};
+  return {program:"Four-Day Split", weight_unit:"per exercise - see weight_unit on each",
+          exported_at:new Date().toISOString(), sessions};
 }
 function flash(b, text) {
   if (!b._label) b._label = b.textContent;
