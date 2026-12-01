@@ -93,6 +93,45 @@ days = [
   ]),
 ]
 
+
+# What each demonstration photograph is actually loaded with, read off the
+# frames themselves rather than the database's coarse `equipment` field.
+LOADING = {
+    "Barbell_Bench_Press_-_Medium_Grip": "Barbell + plates",
+    "Incline_Dumbbell_Press": "Dumbbells",
+    "Dips_-_Chest_Version": "Bodyweight",
+    "Dumbbell_Flyes": "Dumbbells",
+    "Cable_Crossover": "Cable stack",
+    "Pushups": "Bodyweight",
+    "Pullups": "Bodyweight",
+    "Bent_Over_Barbell_Row": "Barbell + plates",
+    "Wide-Grip_Lat_Pulldown": "Cable stack",
+    "Seated_Cable_Rows": "Cable stack",
+    "One-Arm_Dumbbell_Row": "Dumbbells",
+    "Barbell_Shrug": "Barbell + plates",
+    "Hyperextensions_Back_Extensions": "Bodyweight",
+    "Barbell_Squat": "Barbell + plates",
+    "Romanian_Deadlift": "Barbell + plates",
+    "Leg_Press": "Plate-loaded",
+    "Lying_Leg_Curls": "Weight stack",
+    "Leg_Extensions": "Weight stack",
+    "Standing_Calf_Raises": "Plate-loaded",
+    "Standing_Military_Press": "Barbell + plates",
+    "Seated_Dumbbell_Press": "Dumbbells",
+    "Side_Lateral_Raise": "Dumbbells",
+    "Reverse_Flyes": "Dumbbells",
+    "Face_Pull": "Cable stack",
+    "Front_Dumbbell_Raise": "Dumbbells",
+    "Barbell_Curl": "Barbell + plates",
+    "Close-Grip_Barbell_Bench_Press": "Barbell + plates",
+    "Incline_Dumbbell_Curl": "Dumbbells",
+    "Lying_Triceps_Press": "EZ bar + plates",
+    "Alternate_Hammer_Curl": "Dumbbells",
+    "Triceps_Pushdown": "Cable stack",
+    "Hanging_Leg_Raise": "Bodyweight",
+    "Plank": "Bodyweight",
+}
+
 for i, d in enumerate(days, 1):
     d['n'] = i
     secs = sum(e['sets'] * (e['rest'] + 45) for e in d['ex'])
@@ -100,6 +139,7 @@ for i, d in enumerate(days, 1):
     d['totalSets'] = sum(e['sets'] for e in d['ex'])
     for j, e in enumerate(d['ex'], 1):
         e['id'] = f"d{i}e{j}"
+        e['load'] = LOADING[e['key']]
 
 
 def build_gifs(outdir):

@@ -61,3 +61,15 @@ rest, cues and substitutions — is this repository's own.
 
 General training guidance, not medical advice. Check with a doctor first if you
 have an injury or a health condition.
+
+## A note on `index.html` and the generator
+
+`index.html` is no longer purely generated. The published page was reworked in
+another session into a four-day split (chest+triceps, back+biceps, legs+core,
+shoulders) with a per-set weight and rep log, and two exercises that
+`tools/build.py` does not know about: Reverse Pec Deck and V-Bar Pulldown.
+Those changes live in `index.html` only.
+
+`tools/build.py` still produces the original five-day page. **Running it
+overwrites `index.html` and would discard the four-day rework and the log.**
+Reconcile the two before using it again.

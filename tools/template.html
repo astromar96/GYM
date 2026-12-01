@@ -93,6 +93,9 @@ button.chip[data-armed="1"]{border-color:var(--d1);color:var(--d1);background:co
 .tag{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-faint);
   border:1px solid var(--line);border-radius:99px;padding:1px 8px 2px}
 .tag.key{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.tag.load{background:var(--surface-2);border-color:transparent;color:var(--fg);font-weight:700}
+.tag.load::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:currentColor;margin-right:5px;vertical-align:middle;opacity:.55}
 
 .body{display:grid;grid-template-columns:1fr;gap:14px;padding:12px 14px 14px}
 @media(min-width:620px){.body{grid-template-columns:minmax(0,230px) minmax(0,1fr);align-items:start}}
@@ -273,6 +276,11 @@ week.innerHTML = `
   <div class="rules">
     <div class="rule"><h4>Warm up properly</h4><p>Each day lists its own warm-up. Five minutes of cardio plus two ramp-up sets on the first lift is the minimum &mdash; cold heavy singles are how shoulders and backs get hurt.</p></div>
     <div class="rule"><h4>Missing a day</h4><p>Push the week along rather than doubling up. Two muscle groups crammed into one session means the second one gets trained badly.</p></div>
+    <div class="rule"><h4>Reading the loading tag</h4><p>Every exercise carries a filled tag saying what the
+    demonstration is actually loaded with &mdash; <em>barbell + plates</em>, <em>EZ bar + plates</em>,
+    <em>dumbbells</em>, <em>plate-loaded</em> (you hang plates on the machine), <em>weight stack</em> (you move a pin),
+    <em>cable stack</em> or <em>bodyweight</em>. It is read off the photograph, so you can tell before you walk over
+    whether it matches the kit your gym has.</p></div>
     <div class="rule"><h4>Pain is not soreness</h4><p>Muscle soreness fades in a couple of days. Sharp joint pain does not &mdash; stop the exercise, use the listed swap, and see a physio if it persists.</p></div>
   </div>
   <p class="foot">Demonstration photographs and the step-by-step instructions come from the open-source free-exercise-db (public domain). Sets, reps, cues and swaps are the programme. This is general training guidance, not medical advice &mdash; check with a doctor first if you have an injury or a health condition.</p>
@@ -312,7 +320,7 @@ DAYS.forEach(d => {
     <span class="idx num">${i+1}</span>
     <div class="ex-id">
       <h3>${esc(e.name)}</h3>
-      <div class="tags">${tier}<span class="tag">${esc(e.equipment)}</span><span class="tag">${esc(e.muscles)}</span><span class="tag">${esc(e.mechanic)}</span></div>
+      <div class="tags">${tier}<span class="tag">${esc(e.equipment)}</span><span class="tag load">${esc(e.load)}</span><span class="tag">${esc(e.muscles)}</span><span class="tag">${esc(e.mechanic)}</span></div>
     </div>
   </div>
   <div class="body">
